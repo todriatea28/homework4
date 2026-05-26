@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Meta Tags -->
+  <title>The State Matrix - Frontend State Management Challenge</title>
+  <meta name="description" content="A minimalist, secure, and professional single-page code challenge for programming students to master state management, Separation of Concerns, and secure DOM manipulation in vanilla JavaScript.">
+  <meta name="author" content="The State Matrix Assignment">
+  
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Premium Embedded CSS styling -->
+  <style>
+    :root {
+      /* Slate & Zinc Premium Dark Palette */
+      --bg-gradient: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-shadow: 0 4px 30px rgba(0, 0, 0, 0.3),
+                     inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      /* Brand Accents */
+      --primary-color: #6366f1; /* Indigo */
+      --primary-hover: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.3);
+      
+      /* Status Accents */
+      --active-color: #10b981; /* Emerald */
+      --active-bg: rgba(16, 185, 129, 0.1);
+      --active-border: rgba(16, 185, 129, 0.2);
+      
+      --inactive-color: #94a3b8; /* Slate */
+      --inactive-bg: rgba(148, 163, 184, 0.08);
+      --inactive-border: rgba(148, 163, 184, 0.15);
+      
+      /* Fonts */
+      --font-display: 'Outfit', 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* Outer Wrapper for Page Layout */
+    .challenge-container {
+      width: 100%;
+      max-width: 480px;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* The Main Interactive Card */
+    .matrix-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative Top Glow Line */
+    .matrix-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    }
+
+    /* Semantic Header Structure */
+    header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .challenge-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--primary-color);
+      margin-bottom: 0.5rem;
+      padding: 4px 10px;
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 100px;
+      border: 1px solid rgba(99, 102, 241, 0.15);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 40%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Controller Navigation / Buttons Wrapper */
+    .filter-section {
+      margin-bottom: 2rem;
+    }
+
+    .filter-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .filter-btn {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 4px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+      user-select: none;
+      position: relative;
+    }
+
+    /* Hover effect */
+    .filter-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Active state (Indigo Glow) */
+    .filter-btn.active {
+      color: #ffffff;
+      background: var(--primary-color);
+      box-shadow: 0 4px 12px var(--primary-glow);
+      font-weight: 600;
+    }
+
+    /* Un-ordered List Styling */
+    .list-section {
+      min-height: 250px;
+    }
+
+    #user-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Individual User List Item */
+    .user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .user-item:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .user-name {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    /* Professional Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Active Status State */
+    .status-active {
+      color: var(--active-color);
+      background: var(--active-bg);
+      border-color: var(--active-border);
+    }
+    
+    .status-active .status-dot {
+      background: var(--active-color);
+      box-shadow: 0 0 8px var(--active-color);
+      animation: pulse 1.8s infinite;
+    }
+
+    /* Inactive Status State */
+    .status-inactive {
+      color: var(--inactive-color);
+      background: var(--inactive-bg);
+      border-color: var(--inactive-border);
+    }
+
+    .status-inactive .status-dot {
+      background: var(--text-muted);
+    }
+
+    /* Empty state styling */
+    .empty-state {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 180px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      border: 2px dashed rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    /* Footer Meta Info for Students */
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    footer code {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-family: monospace;
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="challenge-container">
+    <article class="matrix-card">
+      
+      <!-- Semantic Title and Description -->
+      <header>
+        <span class="challenge-tag">დავალება #1</span>
+        <h1>The State Matrix</h1>
+        <p>მდგომარეობის მართვისა და მონაცემთა ფილტრაციის პრაქტიკული გამოწვევა</p>
+      </header>
+
+      <!-- Navigation & Controls -->
+      <section class="filter-section">
+        <div class="filter-container" role="group" aria-label="მომხმარებლების ფილტრაცია">
+          <button id="btn-all" class="filter-btn active" type="button">All</button>
+          <button id="btn-active" class="filter-btn" type="button">Active</button>
+          <button id="btn-inactive" class="filter-btn" type="button">Inactive</button>
+        </div>
+      </section>
+
+      <!-- User List Output -->
+      <section class="list-section">
+        <ul id="user-list">
+          <!-- TODO: Students will dynamically populate this container inside renderUsers() -->
+          <!-- We show a fallback loading skeleton to guide visual proportions initially -->
+          <li class="empty-state">მიმდინარეობს JavaScript ფაილის ჩატვირთვა...</li>
+        </ul>
+      </section>
+
+      <!-- Footnotes -->
+      <footer>
+        დავალების შესასრულებლად გამოიყენეთ <code>app.js</code>
+      </footer>
+
+    </article>
+  </main>
+
+  <!-- ================= STATE MATRIX JAVASCRIPT ================= -->
+  
+  <!-- Student's implementation (work in this file to complete the challenge) -->
+  <script src="app.js" defer></script>
+  
+  <!-- Reference solution (Instructors can uncomment the line below to preview the correct behavior) -->
+  <!-- <script src="app.solution.js" defer></script> -->
+
+</body>
+</html>
